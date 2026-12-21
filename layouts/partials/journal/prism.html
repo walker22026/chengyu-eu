@@ -1,0 +1,2 @@
+{{- $prism := resources.Get "home/prism.svg" | fingerprint -}}
+<img class="prism" width="500" height="260" src="{{ $prism.RelPermalink }}" alt="" aria-hidden="true">

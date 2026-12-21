@@ -1,0 +1,11 @@
+# Reuse the local sprite sheets when WebKit reopens the embedded game.
+/play/qilu-guandan/assets/*
+  Cache-Control: public, max-age=3600
+
+# These paths include their content fingerprint.
+/play/qilu-guandan/chunks/*
+  Cache-Control: public, max-age=31536000, immutable
+/portal/*
+  Cache-Control: public, max-age=31536000, immutable
+/home/*
+  Cache-Control: public, max-age=31536000, immutable

@@ -1,0 +1,20 @@
+<main class="player" id="main-content" data-player>
+  <header class="player-bar">
+    <a class="back" href="{{ (site.GetPage "/games").RelPermalink }}" aria-label="返回游戏区">{{ partial "portal/icon.html" "arrow" }}<span>游戏区</span></a>
+    <h1>{{ .Title }}</h1>
+    <div class="actions">
+      {{ partial "portal/save.html" . }}
+      <button class="icon-button" data-open="instructions" aria-label="玩法介绍" title="玩法介绍" aria-haspopup="dialog">{{ partial "portal/icon.html" "info" }}</button>
+      <button class="icon-button" data-fullscreen aria-label="全屏游戏" title="全屏游戏">{{ partial "portal/icon.html" "expand" }}</button>
+    </div>
+  </header>
+  <div class="stage">
+    <iframe title="{{ .Title }}游戏" data-entry="{{ .Params.entry | relURL }}" data-modes="{{ with .Params.shortcuts }}{{ delimit (apply . "index" "." "mode") " " }}{{ end }}" allow="autoplay; fullscreen" allowfullscreen></iframe>
+    <noscript>游戏需要浏览器开启 JavaScript。</noscript>
+    <button class="icon-button leave-full" data-fullscreen aria-label="退出全屏" title="退出全屏">{{ partial "portal/icon.html" "collapse" }}</button>
+  </div>
+  <dialog class="panel info" id="instructions" aria-labelledby="guide-title">
+    <header><h2 id="guide-title">{{ .Title }} · 玩法介绍</h2><button class="icon-button" data-close aria-label="关闭">{{ partial "portal/icon.html" "close" }}</button></header>
+    <div class="prose">{{ .Content }}</div>
+  </dialog>
+</main>

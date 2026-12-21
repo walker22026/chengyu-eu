@@ -1,0 +1,30 @@
+{{- /* Use Blowfish's preference so an explicit theme choice follows readers across the site. */ -}}
+<script>
+  (() => {
+    const root = document.documentElement;
+    function readTheme() {
+      try {
+        const preference = localStorage.getItem('appearance') || localStorage.getItem('chengyu.theme');
+        if (preference === 'light' || preference === 'dark') root.dataset.theme = preference;
+      } catch { /* A blocked storage area still allows switching for this page. */ }
+    }
+    readTheme();
+    document.addEventListener('DOMContentLoaded', () => {
+      const button = document.querySelector('.theme');
+      if (!button) return;
+      function label() {
+        button.title = root.dataset.theme === 'dark' ? '切换到浅色模式' : '切换到深色模式';
+        button.setAttribute('aria-label', button.title);
+      }
+      label();
+      button.addEventListener('click', () => {
+        root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+        label();
+        try { localStorage.setItem('appearance', root.dataset.theme); } catch {}
+      });
+      window.addEventListener('pageshow', event => {
+        if (event.persisted) { readTheme(); label(); }
+      });
+    });
+  })();
+</script>

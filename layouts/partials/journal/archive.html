@@ -1,0 +1,25 @@
+{{- $pager := .Paginate (.Pages.GroupByDate "2006") -}}
+{{- $posts := site.GetPage "/posts" -}}
+{{- $topic := eq .Kind "term" -}}
+{{ partial "journal/banner.html" . }}
+<div class="wrap archive">
+  <nav class="filters" lang="zh-CN" aria-label="文章主题">
+    <div class="scroll-topics">
+      <a href="{{ $posts.RelPermalink }}" {{ if not $topic }}aria-current="page"{{ end }}>全部文章 <span>{{ len $posts.RegularPages }}</span></a>
+      {{ $popular := first 5 site.Taxonomies.tags.ByCount }}
+      {{ if $topic }}
+        <a aria-current="page" href="{{ .RelPermalink }}" lang="en">{{ .Title }} <span>{{ len .Pages }}</span></a>
+      {{ end }}
+      {{ range $popular }}
+        {{ if ne $.RelPermalink .Page.RelPermalink }}<a href="{{ .Page.RelPermalink }}" lang="en">{{ .Page.LinkTitle }} <span>{{ .Count }}</span></a>{{ end }}
+      {{ end }}
+    </div>
+    <a class="tags-link" href="{{ (site.GetPage "/tags").RelPermalink }}">{{ partial "journal/icon.html" "tag" }}所有标签</a>
+  </nav>
+  <div class="entry-grid">
+    {{ range $pager.PageGroups }}
+      {{ range .Pages }}{{ partial "journal/card.html" . }}{{ end }}
+    {{ end }}
+  </div>
+  {{ partial "journal/pagination.html" $pager }}
+</div>

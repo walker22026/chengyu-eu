@@ -1,0 +1,76 @@
+{{- $posts := site.GetPage "/posts" -}}
+{{- $toc := and (.Params.showTableOfContents | default site.Params.article.showTableOfContents) (in .TableOfContents "<ul") -}}
+<div class="reading-progress" aria-hidden="true"></div>
+<article class="story">
+  <div id="hero" class="intro story-head">
+    <header id="single_header" class="wrap">
+      <div class="story-title">
+        <a lang="zh-CN" class="backlink" href="{{ $posts.RelPermalink }}">{{ partial "journal/icon.html" "back" }}返回博客</a>
+        <h1><a href="{{ .RelPermalink }}">{{ .Title | emojify }}</a></h1>
+        <div class="byline">
+          <a class="by" href="{{ (site.GetPage "/about").RelPermalink }}">
+            <img width="24" height="26" alt="" src="{{ (resources.Get "home/mark.svg" | fingerprint).RelPermalink }}">{{ site.Params.author.name }}
+          </a>
+          {{ partial "journal/meta.html" . }}
+        </div>
+        {{ partial "journal/labels.html" . }}
+      </div>
+      {{ partial "journal/cover.html" (dict "page" . "lead" true) }}
+    </header>
+  </div>
+  <div class="wrap reader{{ if not $toc }} without-toc{{ end }}">
+    {{ if $toc }}
+      <aside class="contents">
+        <div id="TableOfContentsMobile"></div>
+        <details id="TOCView" open>
+          <summary lang="zh-CN">{{ partial "journal/icon.html" "contents" }}文章目录{{ partial "portal/icon.html" "chevron" }}</summary>
+          {{ .TableOfContents }}
+        </details>
+      </aside>
+    {{ end }}
+    <div class="article-column">
+      <div class="article-content">{{ .Content }}</div>
+      <div class="story-end">
+        {{ if .Params.showAuthor | default site.Params.article.showAuthor }}
+          <a class="signature" href="{{ (site.GetPage "/about").RelPermalink }}">
+            <img width="40" height="44" src="{{ (resources.Get "home/mark.svg" | fingerprint).RelPermalink }}" alt="">
+            <span><strong>{{ site.Params.author.name }}</strong>{{ site.Params.author.bio }}</span>
+          </a>
+        {{ end }}
+        <div class="share">
+          {{ partial "sharing-links.html" . }}
+          <a class="to-top" href="#the-top" lang="zh-CN">{{ partial "portal/icon.html" "arrow" }}返回顶部</a>
+        </div>
+        {{ if and (.Params.showPagination | default site.Params.article.showPagination) (or .NextInSection .PrevInSection) }}
+          <nav class="neighbors" aria-label="相邻文章" lang="zh-CN">
+            {{ with .PrevInSection }}
+              <a href="{{ .RelPermalink }}" rel="prev">
+                <span>{{ partial "journal/icon.html" "back" }}上一篇</span>
+                <strong lang="en">{{ .Title | emojify }}</strong>
+                {{ partial "meta/date.html" .Date }}
+              </a>
+            {{ end }}
+            {{ with .NextInSection }}
+              <a href="{{ .RelPermalink }}" rel="next">
+                <span>下一篇{{ partial "portal/icon.html" "arrow" }}</span>
+                <strong lang="en">{{ .Title | emojify }}</strong>
+                {{ partial "meta/date.html" .Date }}
+              </a>
+            {{ end }}
+          </nav>
+        {{ end }}
+      </div>
+    </div>
+  </div>
+</article>
+{{ if .Params.showRelatedContent | default site.Params.article.showRelatedContent }}
+  {{ with site.RegularPages.Related . | first site.Params.article.relatedContentLimit }}
+    <section class="wrap related" aria-labelledby="related-title">
+      <div class="heading" lang="zh-CN">
+        <h2 id="related-title">相关文章</h2>
+        <a href="{{ $posts.RelPermalink }}">所有文章 {{ partial "portal/icon.html" "arrow" }}</a>
+      </div>
+      <div class="entry-grid">{{ range . }}{{ partial "journal/card.html" . }}{{ end }}</div>
+    </section>
+  {{ end }}
+{{ end }}

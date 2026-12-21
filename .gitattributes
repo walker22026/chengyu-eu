@@ -1,0 +1,2 @@
+# Preserve the exact bytes of the packaged browser release across checkouts.
+static/play/qilu-guandan/** -text

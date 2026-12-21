@@ -1,0 +1,117 @@
+{{- $view := .view -}}
+{{- $posts := site.GetPage "/posts" -}}
+{{- $games := site.GetPage "/games" -}}
+{{- $about := site.GetPage "/about" -}}
+{{- $mark := resources.Get "home/mark.svg" | fingerprint -}}
+{{- $css := resources.Get "home/home.css" | minify | fingerprint -}}
+{{- $search := resources.Get "home/search.js" | minify | fingerprint -}}
+{{- $isJournal := in (slice "archive" "topics" "article") $view -}}
+{{- $isGame := in (slice "library" "player") $view -}}
+{{- with .page -}}
+<!doctype html>
+<html lang="{{ if or .IsHome $isGame }}zh-CN{{ else }}{{ .Language.Lang }}{{ end }}" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  {{ if .IsHome }}
+    <title>{{ site.Title }} · 个人主页</title>
+    <meta name="description" content="{{ .Description }}">
+  {{ else if $isGame }}
+    <title>{{ if eq $view "player" }}{{ .Title }} · {{ end }}{{ $games.Title }} · {{ site.Title }}</title>
+    <meta name="description" content="{{ .Description }}">
+  {{ else }}
+    {{ $title := printf "%s · %s" (.Title | plainify | emojify) site.Title }}
+    <title>{{ $title }}</title>
+    <meta name="title" content="{{ $title }}">
+    <meta name="author" content="{{ site.Params.author.name }}">
+    <meta name="description" content="{{ or .Params.summary .Description site.Params.description | plainify }}">
+    {{ with .Params.tags }}<meta name="keywords" content="{{ range . }}{{ . }},{{ end }}">{{ end }}
+    {{ with .Params.robots }}<meta name="robots" content="{{ . }}">{{ end }}
+    {{ template "_internal/opengraph.html" . }}
+    {{ template "_internal/twitter_cards.html" . }}
+    {{ partial "schema.html" . }}
+  {{ end }}
+  <link rel="canonical" href="{{ .Permalink }}">
+  <link rel="icon" href="{{ $mark.RelPermalink }}" type="image/svg+xml">
+  {{ with (cond .IsHome $posts .).OutputFormats.Get "RSS" }}<link rel="alternate" type="application/rss+xml" title="{{ site.Title }}{{ if $.page.IsHome }} · Blog{{ end }}" href="{{ .RelPermalink }}">{{ end }}
+  {{ partial "portal/appearance.html" . }}
+  <link rel="stylesheet" href="{{ $css.RelPermalink }}">
+  {{ if not .IsHome }}
+    {{ $journal := resources.Get "home/journal.css" | minify | fingerprint }}
+    <link rel="stylesheet" href="{{ $journal.RelPermalink }}">
+  {{ end }}
+  <noscript><style>.tools { display:none }</style></noscript>
+  <script defer src="{{ $search.RelPermalink }}"></script>
+  {{ if $isGame }}
+    {{ $gameCSS := resources.Get "portal/site.css" | minify | fingerprint }}
+    {{ $player := resources.Get "portal/site.js" | minify | fingerprint }}
+    <link rel="stylesheet" href="{{ $gameCSS.RelPermalink }}">
+    <script defer src="{{ $player.RelPermalink }}"></script>
+  {{ else if $isJournal }}
+    {{ if eq $view "article" }}
+      {{ $zoomCSS := resources.Get "lib/zoom/style.css" | fingerprint }}
+      {{ $zoom := resources.Get "lib/zoom/zoom.min.umd.js" | fingerprint }}
+      <link rel="stylesheet" href="{{ $zoomCSS.RelPermalink }}">
+      <script defer src="{{ $zoom.RelPermalink }}"></script>
+    {{ end }}
+    {{ $reader := resources.Get "home/journal.js" | minify | fingerprint }}
+    <script defer src="{{ $reader.RelPermalink }}"></script>
+  {{ else }}
+    {{ $motion := resources.Get "home/sculpture.js" | minify | fingerprint }}
+    <script defer src="{{ $motion.RelPermalink }}"></script>
+  {{ end }}
+</head>
+<body id="the-top" class="view-{{ $view }}">
+  <a class="skip" href="{{ if .IsHome }}#content{{ else }}#main-content{{ end }}" lang="zh-CN">跳到主要内容</a>
+  <header class="masthead" lang="zh-CN">
+    <div class="wrap topbar">
+      <a class="brand" href="{{ site.Home.RelPermalink }}" aria-label="{{ site.Title }} 首页">
+        <img src="{{ $mark.RelPermalink }}" width="39" height="42" alt="">
+        <span>Chengyu<b>.eu</b></span>
+      </a>
+      <nav class="navigation" aria-label="主导航">
+        <a href="{{ site.Home.RelPermalink }}" {{ if .IsHome }}aria-current="page"{{ end }}>首页</a>
+        <a href="{{ $posts.RelPermalink }}" {{ if $isJournal }}aria-current="{{ if eq .RelPermalink $posts.RelPermalink }}page{{ else }}location{{ end }}"{{ end }}>博客</a>
+        <a href="{{ $games.RelPermalink }}" {{ if $isGame }}aria-current="{{ if eq $view "library" }}page{{ else }}location{{ end }}"{{ end }}>游戏区</a>
+        <a href="{{ $about.RelPermalink }}" {{ if eq $view "about" }}aria-current="page"{{ end }}>关于我</a>
+      </nav>
+      <div class="tools">
+        <button class="search-open" aria-label="搜索全站" title="搜索全站 (Ctrl K)" aria-haspopup="dialog" aria-keyshortcuts="Control+k Meta+k">{{ partial "portal/icon.html" "search" }}</button>
+        <button class="theme" aria-label="切换主题">{{ partial "portal/icon.html" "sun" }}{{ partial "portal/icon.html" "moon" }}</button>
+      </div>
+    </div>
+  </header>
+  {{ if eq $view "player" }}
+    {{ partial "portal/player.html" . }}
+  {{ else }}
+    <main id="{{ if .IsHome }}content{{ else }}main-content{{ end }}">
+      {{ if .IsHome }}{{ partial "home/landing.html" . }}
+      {{ else if $isGame }}{{ partial "portal/library.html" . }}
+      {{ else }}{{ partial (printf "journal/%s.html" $view) . }}{{ end }}
+    </main>
+  <footer class="wrap footer" lang="zh-CN">
+    <span>© {{ now.Year }} {{ site.Title }}</span>
+    {{ if not .IsHome }}
+      <span class="credits" lang="en">Built with <a href="https://gohugo.io/">Hugo</a> &amp; <a href="https://blowfish.page/">Blowfish</a></span>
+    {{ end }}
+    <nav aria-label="更多链接">
+      {{ if not .IsHome }}<a href="{{ (site.GetPage "/tags").RelPermalink }}">标签</a>{{ end }}
+      <a href="{{ $about.RelPermalink }}">关于我</a>
+      {{ with $posts.OutputFormats.Get "RSS" }}<a href="{{ .RelPermalink }}">{{ partial "portal/icon.html" "rss" }}RSS</a>{{ end }}
+      {{ if not .IsHome }}<a id="scroll-to-top" href="#the-top" title="返回顶部" aria-label="返回顶部">{{ partial "portal/icon.html" "arrow" }}</a>{{ end }}
+    </nav>
+  </footer>
+  {{ end }}
+  {{ if $isGame }}<div class="notice" role="status"></div>{{ end }}
+  <dialog id="search" lang="zh-CN" aria-label="搜索全站" data-owner="{{ site.Title }}" data-index="{{ (site.Home.OutputFormats.Get "JSON").RelPermalink }}">
+    <div class="search-field">
+      {{ partial "portal/icon.html" "search" }}
+      <input type="search" aria-label="搜索文章、游戏和页面" placeholder="搜索文章、游戏和页面…" autocomplete="off" autofocus>
+      <button aria-label="关闭搜索">{{ partial "portal/icon.html" "close" }}</button>
+    </div>
+    <p role="status"></p>
+    <div class="hits"></div>
+  </dialog>
+</body>
+</html>
+{{- end -}}

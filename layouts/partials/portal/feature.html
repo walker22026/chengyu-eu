@@ -1,0 +1,45 @@
+{{- $game := . -}}
+{{- $id := .File.ContentBaseName -}}
+<article class="game-item">
+  <div class="feature">
+    <a class="game-cover" href="{{ .RelPermalink }}" aria-label="开始游戏 · {{ .Title }}">
+      <img src="{{ (.Resources.Get "cover.webp").RelPermalink }}" alt="" {{ if eq . (index .Parent.RegularPages.ByWeight 0) }}fetchpriority="high"{{ else }}loading="lazy"{{ end }}>
+    </a>
+    <div class="game-info">
+      <div class="title-line"><h3><a href="{{ .RelPermalink }}">{{ .Title }}</a></h3>{{ partial "portal/save.html" . }}</div>
+      <div class="game-specs">
+        <span>{{ partial "portal/icon.html" "players" }}{{ .Params.players }}</span>
+        <span>{{ partial "portal/icon.html" "screen" }}{{ .Params.orientation }}</span>
+      </div>
+      <p>{{ .Description }}</p>
+      <div class="actions">
+        <a class="primary read" href="{{ .RelPermalink }}">{{ partial "portal/icon.html" "play" }}开始游戏</a>
+        <button class="details-link" data-open="info-{{ $id }}" aria-haspopup="dialog">{{ partial "portal/icon.html" "book" }}玩法介绍</button>
+      </div>
+    </div>
+  </div>
+  {{ with .Params.shortcuts }}
+    <section class="quick" aria-label="{{ $game.Title }}快速开始">
+      <h3>快速开始</h3>
+      <div class="directory modes">
+        {{ range . }}
+          <a class="mode tile {{ .color }}" href="{{ $game.RelPermalink }}?mode={{ .mode }}">
+            {{ partial "portal/mode.html" (dict "mode" .mode "id" (printf "%s-%s" $id .mode)) }}
+            <strong>{{ .title }}</strong>
+            <p>{{ .caption }}</p>
+            {{ partial "portal/icon.html" "up-right" }}
+          </a>
+        {{ end }}
+      </div>
+    </section>
+  {{ end }}
+  <dialog class="panel info" id="info-{{ $id }}" aria-labelledby="info-title-{{ $id }}">
+    <header><h2 id="info-title-{{ $id }}">{{ .Title }} · 玩法介绍</h2><button class="icon-button" data-close aria-label="关闭">{{ partial "portal/icon.html" "close" }}</button></header>
+    <div class="prose">{{ .Content }}</div>
+    {{ with .Params.shortcuts }}
+      <div class="jump">
+        {{ range . }}<a href="{{ $game.RelPermalink }}?mode={{ .mode }}">{{ .title }} {{ partial "portal/icon.html" "arrow" }}</a>{{ end }}
+      </div>
+    {{ end }}
+  </dialog>
+</article>

@@ -1,0 +1,49 @@
+<svg class="symbol" aria-hidden="true" viewBox="0 0 80 76" fill="none">
+  <defs>
+    <linearGradient id="{{ . }}-glass" x1="0%" y1="0%" x2="70%" y2="100%">
+      <stop stop-color="var(--gleam)"/><stop offset=".48" stop-color="var(--hue)"/><stop offset="1" stop-color="var(--shade)"/>
+    </linearGradient>
+    <linearGradient id="{{ . }}-edge" x1="0%" y1="0%" x2="80%" y2="100%">
+      <stop stop-color="white" stop-opacity=".92"/><stop offset=".55" stop-color="var(--gleam)" stop-opacity=".45"/><stop offset="1" stop-color="var(--hue)" stop-opacity=".8"/>
+    </linearGradient>
+  </defs>
+  {{ if eq . "blog" }}
+    <g transform="rotate(11 40 38)">
+      <rect x="22" y="8" width="44" height="56" rx="8" fill="#354dda" stroke="#82a8ff" stroke-width="1.5"/>
+      <path d="M56 20v32" stroke="#6586ff" stroke-width="3" stroke-linecap="round"/>
+    </g>
+    <g transform="rotate(-10 35 39)" stroke-linejoin="round">
+      <path d="M20 9h23l15 16v33a8 8 0 0 1-8 8H20a8 8 0 0 1-8-8V17a8 8 0 0 1 8-8Z" fill="url(#blog-glass)" stroke="url(#blog-edge)" stroke-width="1.8"/>
+      <path d="M43 9v10a6 6 0 0 0 6 6h9" fill="#bfe8ff" stroke="#e2f8ff" stroke-width="1.5"/>
+      <path d="M23 31h11m-11 9h24m-24 9h18" stroke="#effaff" stroke-width="3.6" stroke-linecap="round"/>
+    </g>
+  {{ else if eq . "games" }}
+    <g transform="rotate(-11 40 38)" stroke-linejoin="round">
+      <path d="M10 31q4-13 17-13h26q13 0 17 13l6 22c3 16-10 20-19 10l-8-8H30l-8 8C13 73 1 69 4 53Z" fill="#5135c8"/>
+      <path d="M10 28q5-16 20-12l5 1h10l5-1q15-4 20 12l6 23c3 14-10 17-17 10L49 50H31L21 61C14 68 1 65 4 51Z" fill="url(#games-glass)" stroke="url(#games-edge)" stroke-width="2"/>
+      <path d="M16 34h16m-8-8v16" stroke="#5842c8" stroke-width="6" stroke-linecap="round"/>
+      <path d="M16 32.5h16m-8-8v16" stroke="white" stroke-width="5" stroke-linecap="round"/>
+      <g fill="#fff"><circle cx="59" cy="29" r="4"/><circle cx="51" cy="37" r="4"/></g>
+      <path d="M36 23h8" stroke="#f3ebff" stroke-width="2.5" stroke-linecap="round"/>
+      <path d="M10 49l-1 5q0 5 4 5" stroke="#dccaff" stroke-width="2.7" stroke-linecap="round" opacity=".6"/>
+    </g>
+  {{ else if eq . "apps" }}
+    <g transform="rotate(-9 39 38)" stroke-width="1.6">
+      {{ range $x := slice 11 43 }}
+        {{ range $y := slice 9 40 }}
+          <g transform="translate({{ $x }} {{ $y }}) {{ if and (eq $x 43) (eq $y 9) }}translate(3 -3) rotate(21 13 13){{ end }}">
+            <rect y="4" width="25" height="25" rx="7" fill="#04797f"/>
+            <rect width="25" height="25" rx="7" fill="url(#apps-glass)" stroke="url(#apps-edge)"/>
+            <path d="M4 9q0-5 5-5" stroke="#fff" stroke-opacity=".68" stroke-linecap="round"/>
+          </g>
+        {{ end }}
+      {{ end }}
+    </g>
+  {{ else }}
+    <path d="M34 12q4-6 6 1l3 13c1 5 4 8 9 10l10 5q7 4-1 6l-12 3c-5 1-8 4-10 8l-6 11q-4 6-6-1l-3-13c-1-5-4-8-9-10L6 40q-7-4 1-6l12-3c5-1 8-4 10-8Z" fill="#b8582b"/>
+    <path d="M35 8q4-7 6 1l3 13c1 5 4 8 9 10l10 5q7 4-1 6l-12 3c-5 1-8 4-10 8l-6 11q-4 6-6-1l-3-13c-1-5-4-8-9-10L7 36q-7-4 1-6l12-3c5-1 8-4 10-8Z" fill="url(#skills-glass)" stroke="url(#skills-edge)" stroke-width="2"/>
+    <path d="m40 10-6 26-24-4 14-4q4-2 7-8Z" fill="#fff3cd" opacity=".42"/>
+    <path d="m34 36 11 10-13 18Z" fill="#ffcf80" opacity=".65"/>
+    <path d="m64 4 3 8 9 4-9 3-3 8-3-8-9-3 9-4Zm-3 48 2 5 6 2-6 2-2 6-2-6-6-2 6-2Z" fill="#ffdd93" stroke="#ffecc6"/>
+  {{ end }}
+</svg>

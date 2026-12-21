@@ -1,0 +1,6 @@
+{{- if .Params.showTaxonomies | default site.Params.article.showTaxonomies -}}
+  <div class="labels">
+    {{ range .GetTerms "categories" }}<a class="category" href="{{ .RelPermalink }}">{{ .LinkTitle }}</a>{{ end }}
+    {{ range .GetTerms "tags" }}<a href="{{ .RelPermalink }}">{{ .LinkTitle }}</a>{{ end }}
+  </div>
+{{- end -}}

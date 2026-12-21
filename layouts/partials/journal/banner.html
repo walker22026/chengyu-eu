@@ -1,0 +1,15 @@
+<header class="intro banner">
+  <div class="wrap">
+    <div class="banner-copy">
+      {{ if eq .Kind "term" }}
+        <a lang="zh-CN" class="backlink" href="{{ (site.GetPage "/posts").RelPermalink }}">{{ partial "journal/icon.html" "back" }}返回博客</a>
+      {{ end }}
+      <h1 class="spectrum">{{ .Title | emojify }}</h1>
+      {{ with .Content }}<div class="description">{{ . }}</div>{{ end }}
+      {{ if eq .Kind "taxonomy" }}
+        <a lang="zh-CN" class="backlink" href="{{ (site.GetPage "/posts").RelPermalink }}">{{ partial "journal/icon.html" "back" }}返回博客</a>
+      {{ end }}
+    </div>
+    {{ partial "journal/prism.html" . }}
+  </div>
+</header>

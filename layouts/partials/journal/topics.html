@@ -1,0 +1,8 @@
+{{ partial "journal/banner.html" . }}
+<section class="wrap topics" aria-label="{{ .Title }}">
+  {{ range .Data.Terms.Alphabetical }}
+    <a href="{{ .Page.RelPermalink }}">
+      {{ partial "journal/icon.html" "tag" }}<strong>{{ .Page.LinkTitle }}</strong><span>{{ .Count }}</span>
+    </a>
+  {{ end }}
+</section>

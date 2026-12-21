@@ -1,0 +1,60 @@
+{{- $posts := site.GetPage "/posts" -}}
+{{- $games := site.GetPage "/games" -}}
+<div class="intro">
+  <div class="wrap intro-inner">
+    <div class="profile">
+      <h1><span>你好，我是</span><strong lang="en">{{ .Title }}</strong></h1>
+      <p>{{ .Description }}</p>
+      <div class="actions">
+        <a class="read" href="{{ $posts.RelPermalink }}">{{ partial "portal/icon.html" "book" }}阅读博客</a>
+        <a class="explore-link" href="#explore">探索本站 {{ partial "portal/icon.html" "arrow" }}</a>
+      </div>
+    </div>
+    {{ partial "home/sculpture.html" . }}
+  </div>
+</div>
+<div class="wrap">
+  <section id="explore" aria-labelledby="explore-title">
+    <h2 id="explore-title">探索本站</h2>
+    <div class="directory">
+      <a class="tile blog" href="{{ $posts.RelPermalink }}">
+        {{ partial "home/symbol.html" "blog" }}
+        <h3>博客</h3>
+        <p>技术实践与生活随笔</p>
+        {{ partial "portal/icon.html" "up-right" }}
+      </a>
+      <a class="tile games" href="{{ $games.RelPermalink }}">
+        {{ partial "home/symbol.html" "games" }}
+        <h3>游戏区</h3>
+        <p>我制作的网页游戏</p>
+        {{ partial "portal/icon.html" "up-right" }}
+      </a>
+      <div class="tile apps">
+        {{ partial "home/symbol.html" "apps" }}
+        <h3>应用</h3>
+        <p>自制与收藏的实用工具</p>
+        <span>筹备中</span>
+      </div>
+      <div class="tile skills">
+        {{ partial "home/symbol.html" "skills" }}
+        <h3 lang="en">Skills</h3>
+        <p>整理与编写的 AI 技能</p>
+        <span>筹备中</span>
+      </div>
+    </div>
+  </section>
+  <section class="latest" aria-labelledby="latest-title">
+    <div class="heading">
+      <h2 id="latest-title">最新文章</h2>
+      <a href="{{ $posts.RelPermalink }}">所有文章 {{ partial "portal/icon.html" "arrow" }}</a>
+    </div>
+    {{ range first 4 $posts.RegularPagesRecursive.ByDate.Reverse }}
+      <a class="post" href="{{ .RelPermalink }}">
+        <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006.01.02" }}</time>
+        <h3 lang="{{ .Language.Lang }}">{{ .Title }}</h3>
+        {{ with .Params.tags }}<span lang="en">{{ index . 0 }}</span>{{ end }}
+        {{ partial "portal/icon.html" "up-right" }}
+      </a>
+    {{ end }}
+  </section>
+</div>

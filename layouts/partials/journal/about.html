@@ -1,0 +1,16 @@
+{{- /* Retain Hugo's existing /about/page/1/ redirect for old bookmarks. */ -}}
+{{- $pager := .Paginator -}}
+<section class="intro biography">
+  <div class="wrap intro-inner">
+    <div class="bio-copy">
+      <p class="kicker">{{ .Title }}</p>
+      <h1 class="spectrum">{{ site.Title }}</h1>
+      <div class="about-text">{{ .Content }}</div>
+      <div class="actions" lang="zh-CN">
+        <a class="read" href="{{ (site.GetPage "/posts").RelPermalink }}">{{ partial "portal/icon.html" "book" }}阅读博客</a>
+        <a class="play-link" href="{{ (site.GetPage "/games").RelPermalink }}">{{ partial "journal/icon.html" "controller" }}游戏区</a>
+      </div>
+    </div>
+    {{ partial "home/sculpture.html" . }}
+  </div>
+</section>

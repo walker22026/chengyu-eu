@@ -1,0 +1,15 @@
+{{- $page := .page -}}
+{{- $src := partial "functions/feature-image.html" $page -}}
+{{- if not $src -}}
+  {{- with $page.Resources.GetMatch "*cover*" }}{{ $src = .RelPermalink }}{{ end -}}
+{{- else if not (urls.Parse $src).IsAbs -}}
+  {{- with $page.Resources.Get $src }}{{ $src = .RelPermalink }}{{ end -}}
+{{- end -}}
+<div class="entry-cover tint-{{ mod $page.Date.YearDay 4 }}" {{ if .lead }}id="hero-background"{{ end }}>
+  {{ if and $src (not $page.Params.hideFeatureImage) }}
+    {{ partial "journal/prism.html" . }}
+    <img class="cover-img" {{ if .lead }}id="background-image" fetchpriority="high"{{ else }}loading="lazy"{{ end }} src="{{ $src }}" decoding="async" alt="">
+  {{ else }}
+    {{ partial "journal/orbit.html" $page }}
+  {{ end }}
+</div>

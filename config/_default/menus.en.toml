@@ -10,9 +10,14 @@
   weight = 20
 
 [[main]]
+  name = "Play"
+  pageRef = "games"
+  weight = 30
+
+[[main]]
   name = "About"
   pageRef = "about"
-  weight = 30
+  weight = 40
 
 # -- Footer Menu --
 [[footer]]

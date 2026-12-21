@@ -1,0 +1,46 @@
+{{- $games := .RegularPages.ByWeight -}}
+{{- $pad := resources.Get "portal/controller.svg" | fingerprint -}}
+<header class="intro banner play-banner">
+  <div class="wrap">
+    <div class="banner-copy">
+      <h1 class="spectrum" lang="en">{{ .Title }}</h1>
+      <p class="description">{{ .Description }}</p>
+    </div>
+    <img class="prism" src="{{ $pad.RelPermalink }}" width="500" height="260" alt="" aria-hidden="true">
+  </div>
+</header>
+<div id="catalog" class="wrap catalog">
+  {{ range $index, $group := $games.GroupByParam "category" }}
+    <section class="category" id="{{ .Key | anchorize }}">
+      <div class="heading">
+        <h2>{{ partial "portal/icon.html" "cards" }}{{ .Key }}</h2>
+        {{ if eq $index 0 }}
+          <button class="shelf-trigger" data-open="favorites" aria-label="我的收藏" aria-haspopup="dialog">
+            {{ partial "portal/icon.html" "heart" }}我的收藏<i hidden></i>
+          </button>
+        {{ end }}
+      </div>
+      {{ range .Pages.ByWeight }}{{ partial "portal/feature.html" . }}{{ end }}
+    </section>
+  {{ end }}
+</div>
+<dialog class="panel" id="favorites" aria-labelledby="shelf-title">
+  <header><h2 id="shelf-title">我的收藏</h2><button class="icon-button" data-close aria-label="关闭">{{ partial "portal/icon.html" "close" }}</button></header>
+  <div class="empty" data-empty>
+    {{ partial "portal/icon.html" "heart" }}
+    <p>还没有收藏游戏</p>
+    <small>点击游戏旁的爱心，就能在这里快速找到它。</small>
+    <a class="primary read" href="#catalog">浏览全部游戏 {{ partial "portal/icon.html" "arrow" }}</a>
+  </div>
+  <ul class="saved-list">
+    {{ range $games }}
+      <li hidden data-saved="{{ .RelPermalink }}">
+        <a href="{{ .RelPermalink }}">
+          <img data-src="{{ (.Resources.Get "cover.webp").RelPermalink }}" width="96" height="62" alt="">
+          <span><strong>{{ .Title }}</strong><small>{{ .Params.category }}</small></span>
+        </a>
+        {{ partial "portal/save.html" . }}
+      </li>
+    {{ end }}
+  </ul>
+</dialog>

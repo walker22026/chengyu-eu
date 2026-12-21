@@ -1,0 +1,12 @@
+<article class="entry-card">
+  {{ partial "journal/cover.html" (dict "page" . "lead" false) }}
+  <div class="entry-copy">
+    {{ partial "journal/meta.html" . }}
+    <h2><a href="{{ .RelPermalink }}">{{ .Title | emojify }}</a></h2>
+    {{ if .Params.showSummary | default site.Params.list.showSummary }}<p>{{ .Summary | plainify }}</p>{{ end }}
+    <div class="entry-links">
+      {{ partial "journal/labels.html" . }}
+      {{ partial "portal/icon.html" "up-right" }}
+    </div>
+  </div>
+</article>

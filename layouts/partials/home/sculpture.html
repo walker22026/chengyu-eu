@@ -1,0 +1,48 @@
+<div class="sculpture">
+  <svg class="diagram" viewBox="0 0 700 540" aria-hidden="true" fill="none" stroke="currentColor">
+    <defs>
+      <linearGradient id="orbit" x1="0%" x2="90%" y1="35%" y2="65%">
+        <stop stop-color="#8bddff"/><stop offset=".58" stop-color="#887aff"/><stop offset="1" stop-color="#e49cff"/>
+      </linearGradient>
+      <path id="cross" d="M-4 0h8M0-4v8"/>
+      <path id="star" d="M0-7Q.5-.5 7 0Q.5.5 0 7Q-.5.5-7 0Q-.5-.5 0-7Z" fill="currentColor" stroke="none"/>
+      <ellipse id="ring" rx="305" ry="126" pathLength="1"/>
+    </defs>
+    <g class="track">
+      <circle cx="350" cy="270" r="225" opacity=".46" stroke-dasharray="2 7"/>
+      <path class="links" d="m75 181 507 238M104 423l477-304M350 14v512"/>
+      <path d="M84 270h532M302 42h96M302 498h96" stroke-dasharray="2 8"/>
+    </g>
+    <g transform="translate(350 270) rotate(-23)">
+      <use class="track" href="#ring" stroke="url(#orbit)"/>
+      <use class="tracer lit" href="#ring" stroke="url(#orbit)" stroke-width="2" stroke-dashoffset=".47"/>
+      <circle cx="-299" cy="25" r="3.8" fill="#8ad9ff" class="lit"/>
+      <circle cx="289" cy="40" r="3" fill="#c09bff" class="lit"/>
+    </g>
+    <g transform="translate(350 270) rotate(23) scale(.98 .83)">
+      <use class="track" href="#ring" stroke-opacity=".73"/>
+      <use class="tracer reverse lit" href="#ring" stroke-width="1.8" stroke-dashoffset=".95"/>
+      <circle cx="-269" cy="-59.5" r="3" fill="#9effff" class="lit"/>
+      <circle cx="260" cy="66" r="4" fill="#ab8cff" class="lit"/>
+    </g>
+    <g class="tick">
+      {{ range slice "54 236" "230 74" "249 481" "149 435" "605 367" "623 172" "487 55" "68 326" "517 475" "552 238" "311 42" }}
+        <use href="#cross" transform="translate({{ . }})"/>
+      {{ end }}
+    </g>
+    <g class="lit">
+      <use href="#star" transform="translate(148 250) scale(.85)"/>
+      <use href="#star" transform="translate(532 121)"/>
+      <use href="#star" transform="translate(413 480) scale(.7)"/>
+      <use href="#star" transform="translate(611 303) scale(.5)"/>
+      <use href="#star" transform="translate(94 377) scale(.5)"/>
+      <use href="#star" transform="translate(278 95) scale(.5)"/>
+    </g>
+  </svg>
+  {{ $still := resources.Get "home/crystal.webp" | fingerprint }}
+  <img src="{{ $still.RelPermalink }}" width="1300" height="1003" alt="" fetchpriority="high">
+  <canvas width="700" height="540" aria-hidden="true"></canvas>
+  <button class="motion" hidden aria-label="暂停动画">
+    {{ partial "portal/icon.html" "play" }}{{ partial "portal/icon.html" "pause" }}
+  </button>
+</div>

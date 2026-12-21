@@ -1,0 +1,7 @@
+# The original homepage paginated the blog. Keep old bookmarks working.
+/page/1              /posts/          301
+/page/1/             /posts/          301
+/page/1/index.html   /posts/          301
+/page/:n/index.html  /posts/page/:n/  301
+/page/:n/            /posts/page/:n/  301
+/page/:n             /posts/page/:n/  301

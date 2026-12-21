@@ -1,0 +1,18 @@
+{{- /* Decorative linework for entries published without a feature image. */ -}}
+{{- $seed := .Date.YearDay -}}
+{{- $twists := add 1 (mod $seed 4) -}}
+{{- $tilt := sub (mod $seed 50) 25 -}}
+<svg class="wire" aria-hidden="true" viewBox="0 0 390 260" fill="none" stroke="currentColor">
+  <g opacity=".45" stroke-width=".9" stroke-dasharray="2 5">
+    <circle cx="195" cy="130" r="110"/><path d="M26 130h338M195 9v242"/>
+  </g>
+  <g transform="translate(195 130) rotate({{ $tilt }})" stroke-width="1.2" stroke-opacity=".76">
+    {{- range seq 0 6 354 -}}
+      {{- $r := mul . 0.01745329252 -}}
+      {{- $x := printf "%.2f" (mul 86 (math.Cos $r)) -}}
+      {{- $y := printf "%.2f" (add (mul 49 (math.Sin $r)) (mul 12 (math.Cos (mul $r $twists)))) -}}
+      <ellipse rx="46" ry="25" transform="translate({{ $x }} {{ $y }}) rotate({{ mod (mul . $twists) 360 }})"/>
+    {{- end }}
+  </g>
+  <g fill="currentColor"><circle cx="85" cy="130" r="2"/><circle cx="305" cy="130" r="2"/><circle cx="195" cy="20" r="2"/></g>
+</svg>

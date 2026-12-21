@@ -1,0 +1,17 @@
+{{ if gt .TotalPages 1 }}
+  <nav class="paging" aria-label="文章分页" lang="zh-CN">
+    {{ with .Prev }}<a href="{{ .URL }}" rel="prev" aria-label="上一页">{{ partial "journal/icon.html" "back" }}</a>{{ end }}
+    {{ $gap := false }}
+    {{ range .Pagers }}
+      {{ $number := .PageNumber }}
+      {{ if or (eq $number 1) (eq $number $.TotalPages) (le (math.Abs (sub $number $.PageNumber)) 2) }}
+        <a href="{{ .URL }}" aria-label="第 {{ $number }} 页" {{ if eq $number $.PageNumber }}aria-current="page"{{ end }}>{{ $number }}</a>
+        {{ $gap = false }}
+      {{ else if not $gap }}
+        <span aria-hidden="true">…</span>
+        {{ $gap = true }}
+      {{ end }}
+    {{ end }}
+    {{ with .Next }}<a href="{{ .URL }}" rel="next" aria-label="下一页">{{ partial "portal/icon.html" "arrow" }}</a>{{ end }}
+  </nav>
+{{ end }}

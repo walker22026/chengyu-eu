@@ -1,0 +1,8 @@
+<div class="entry-meta">
+  {{ if .Params.showDate | default site.Params.article.showDate }}
+    <span>{{ partial "journal/icon.html" "calendar" }}{{ partial "meta/date.html" .Date }}</span>
+  {{ end }}
+  {{ if .Params.showReadingTime | default site.Params.article.showReadingTime }}
+    <span>{{ partial "journal/icon.html" "clock" }}{{ partial "meta/reading-time.html" . }}</span>
+  {{ end }}
+</div>
