@@ -2,7 +2,15 @@
   "name": "chengyu-eu",
   "main": "./services/qilu/worker.mjs",
   "compatibility_date": "2026-09-11",
-  "compatibility_flags": ["enable_request_signal"],
+  "compatibility_flags": ["enable_request_signal", "nodejs_compat"],
+  "durable_objects": {
+    "bindings": [
+      { "name": "QILU_GAME", "class_name": "QiluGame" }
+    ]
+  },
+  "migrations": [
+    { "tag": "qilu-v1", "new_sqlite_classes": ["QiluGame"] }
+  ],
   "assets": {
     "directory": "./public/",
     "binding": "ASSETS",

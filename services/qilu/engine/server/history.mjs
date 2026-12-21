@@ -43,6 +43,8 @@ export class History {
         FOREIGN KEY(gameId,userId) REFERENCES results(gameId,userId) ON DELETE CASCADE
       );
     `);
+    // New cloud databases never contained the legacy desktop replay format.
+    if(store.db.legacyArchives===false)return;
     store.transaction(()=>{
       // Before all-mode recording, only free practice wrote a replay.
       store.db.exec(`INSERT INTO dealInfo

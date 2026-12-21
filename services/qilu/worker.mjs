@@ -2,6 +2,7 @@
 // Only the game API crosses the server boundary. Never proxy arbitrary paths,
 // cookies, client-supplied forwarding headers, redirects or other credentials.
 import {route,prefix,cookieName,sessionToken} from './routes.mjs';
+export {QiluGame} from './cloud.mjs';
 
 function error(status,message) {
   return Response.json({error:message},{status,headers:{'Cache-Control':'no-store'}});
@@ -17,16 +18,11 @@ export default {
     const site=req.headers.get('Sec-Fetch-Site');
     if((site&&site!=='same-origin')||(source&&source!==url.origin)||
       (req.method==='POST'&&source!==url.origin))return error(403,'请从本站进入游戏');
-    if(!env.QILU_ORIGIN||!env.QILU_PROXY_KEY||env.QILU_PROXY_KEY.length<32)return unavailable();
+    const preview=url.protocol==='http:'&&url.hostname==='127.0.0.1';
+    if(!preview&&url.origin!=='https://chengyu.eu')return error(403,'请从本站进入游戏');
     try {
-      const upstream=new URL(env.QILU_ORIGIN);
-      const preview=url.protocol==='http:'&&url.hostname==='127.0.0.1'&&upstream.hostname==='127.0.0.1';
-      if(upstream.origin!==env.QILU_ORIGIN||url.origin===upstream.origin||
-         (!preview&&(url.protocol!=='https:'||upstream.protocol!=='https:')))return unavailable();
       if(+req.headers.get('Content-Length')>8192)return error(413,'请求内容过大');
       const headers=new Headers({
-        'Authorization':'Bearer '+env.QILU_PROXY_KEY,
-        'X-Qilu-Origin':url.origin,
         'X-Qilu-Address':req.headers.get('CF-Connecting-IP')||'local',
         'Accept-Encoding':'identity'
       });
@@ -36,9 +32,20 @@ export default {
       }
       const token=sessionToken(req.headers.get('Cookie'));
       if(token)headers.set('Cookie',cookieName+'='+token);
-      const response=await fetch(upstream.origin+url.pathname+url.search,{
-        method:req.method,body:req.body,headers,redirect:'manual',signal:req.signal
-      });
+      const init={method:req.method,body:req.body,headers,redirect:'manual',signal:req.signal};
+      let response;
+      if(preview&&env.QILU_ORIGIN){
+        // The desktop launcher can still open its earlier local practice DB.
+        const upstream=new URL(env.QILU_ORIGIN);
+        if(upstream.origin!==env.QILU_ORIGIN||url.origin===upstream.origin||
+           upstream.hostname!=='127.0.0.1'||!env.QILU_PROXY_KEY||env.QILU_PROXY_KEY.length<32)return unavailable();
+        headers.set('Authorization','Bearer '+env.QILU_PROXY_KEY);
+        headers.set('X-Qilu-Origin',url.origin);
+        response=await fetch(upstream.origin+url.pathname+url.search,init);
+      }else{
+        const instance=env.QILU_GAME.getByName(preview?'local-game':'chengyu.eu');
+        response=await instance.fetch(req.url,init);
+      }
       if(response.status>=300&&response.status<400)return unavailable();
       const out=new Headers({'Cache-Control':'private, no-store, no-transform',
         'X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer'});
@@ -48,6 +55,9 @@ export default {
       const cookie=response.headers.get('Set-Cookie');
       if(cookie?.startsWith(cookieName+'=')&&['register','login','logout'].includes(key))out.set('Set-Cookie',cookie);
       return new Response(response.body,{status:response.status,headers:out});
-    }catch{return unavailable();}
+    }catch(error){
+      if(!req.signal.aborted)console.error('Game request failed',error.name);
+      return unavailable();
+    }
   }
 };

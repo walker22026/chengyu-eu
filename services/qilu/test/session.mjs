@@ -1,4 +1,4 @@
-// Exercise the same Worker and Node service as the site. Test-only loopback
+// Exercise the Worker with the local Durable Object or Node adapter. Loopback
 // origin and database. Never use a real account or a published host.
 import {randomUUID,randomBytes} from 'node:crypto';
 import assert from 'node:assert/strict';

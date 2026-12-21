@@ -6,6 +6,31 @@ import {mkdtemp,unlink,rmdir} from 'node:fs/promises';
 import {fileURLToPath} from 'node:url';
 import {join} from 'node:path';
 import {gameServer} from '../server.mjs';
+import {Store} from '../engine/server/store.mjs';
+import {createGame} from '../game.mjs';
+
+test('a cold start reserves dormant study seats without loading the deal',async t=>{
+  const store=new Store(':memory:');
+  t.after(()=>store.close());
+  const host=await store.authenticate('register',{avatar:0,name:'玩家',password:randomBytes(12).toString('hex')});
+  const {rooms}=createGame({store});
+  rooms.command(host,{kind:'create',region:'qingdao',mode:'practice',quick:true,difficulty:1,study:true});
+  rooms.tick(rooms.get(host.id).deadline);
+  const saved=structuredClone(rooms.get(host.id));
+  saved.updated=Date.now()-86400001;
+  store.save(saved);
+  const [stub]=store.rooms(true);
+  assert.equal(stub.code,saved.code);
+  assert.equal(stub.seats[0].uid,host.id);
+  assert(!('game' in stub));
+  const restored=createGame({store}).rooms;
+  assert.equal(restored.byCode.size,0);
+  assert(restored.parked.has(saved.code));
+  assert.equal(restored.members.get(host.id),saved.code);
+  assert.deepEqual(restored.get(host.id),saved);
+  assert(!restored.parked.has(saved.code));
+  assert.equal(restored.byCode.size,1);
+});
 
 // All network calls terminate on ephemeral loopback ports. Simulate the
 // trusted Worker's HTTPS-origin header without needing a live domain.

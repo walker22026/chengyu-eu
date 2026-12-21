@@ -39,10 +39,10 @@ Several early posts were translated from the Chinese-language blog at mcetf.cn a
 
 ## Qilu Guandan
 
-The Three.js browser build supports the tutorial, solo practice, four-player rooms and match review. Guest practice works in the browser. Accounts, invitations, rankings and saved online matches require a separate game service.
+The Three.js browser build supports the tutorial, solo practice, four-player rooms and match review. Guest practice stays in the browser. [Online play](https://chengyu.eu/games/qilu-guandan/?mode=online) uses game accounts and six-digit room codes. Players can use different networks.
 
 - [Player guide](docs/user/h5-multiplayer.md) covers joining a room, recovering a session and reviewing a deal.
-- [Service guide](docs/agent/h5-multiplayer.md) covers a local multiplayer preview, the Node.js 24 backend, SQLite, Worker configuration and tests.
+- [Service guide](docs/agent/h5-multiplayer.md) covers local previews, the Cloudflare Durable Object, SQLite storage, recovery and tests.
 
 The browser files in `static/play/qilu-guandan/` and the shared rules in `services/qilu/engine/` come from the same game build. Update both together when importing a new build.
 
@@ -50,4 +50,6 @@ The browser files in `static/play/qilu-guandan/` and the shared rules in `servic
 
 Cloudflare Workers Builds watches the GitHub production branch, `main`. The Hugo build command is `hugo --gc --minify`. The [Worker configuration](wrangler.jsonc) serves `public/` on `chengyu.eu` and sends `/api/qilu/*` to the game gateway. The site preserves [legacy pagination redirects](static/_redirects) and [asset cache headers](static/_headers).
 
-The website deployment publishes the Worker and static content. Run the game backend as a separate persistent service behind HTTPS and configure its origin and shared secret in the Worker. Verify the Cloudflare build, homepage, an existing post, the game entry and the health endpoint after a release.
+The same deployment publishes the static site and the game service. The `QILU_GAME` binding routes requests to a SQLite-backed Durable Object. Cloudflare provisions the database through the migration in `wrangler.jsonc`. The production Worker needs no external game host or proxy secret. Keep the binding, class and object name stable across releases.
+
+After deployment, check Workers Builds, the homepage, a post, the game entry and [game service health](https://chengyu.eu/api/qilu/health). Confirm that separate accounts can join a room and receive each other's moves. Use local Wrangler instances for load tests.

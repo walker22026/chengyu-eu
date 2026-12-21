@@ -46,7 +46,12 @@ export class Rooms {
     this.hasStream=options.isOnline??(()=>true);
     this.presence=new Map();
     this.grace=options.grace??60000;
-    for (const r of store.rooms()) {
+    for (const r of store.rooms(!!this.restoreStudy)) {
+      if (r.parked && this.restoreStudy) {
+        this.parked.add(r.code);
+        for (const id of roomUsers(r)) this.members.set(id,r.code);
+        continue;
+      }
       // Older conventional tables have no prefix of recorded moves.
       if (live(r) && !r.study) r.frames??=[];
       this.remember(r);
