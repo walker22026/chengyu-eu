@@ -244,5 +244,21 @@ export function createGame({store,authConcurrency=4,timing={},onPresenceChange=(
     closing=true;
     for(const group of streams.values())for(const c of group)disconnect(c);
   }
-  return {handle,rooms,heartbeat,close,get connected(){return streams.size>0;}};
+  function forgetRetired(ids,codes){
+    for(const code of codes){
+      rooms.byCode.delete(code);
+      rooms.parked.delete(code);
+    }
+    for(const id of ids){
+      rooms.members.delete(id);
+      rooms.presence.delete(id);
+    }
+    let streamErrors=0;
+    for(const id of ids)for(const c of streams.get(id)??[]){
+      try{disconnect(c,true);}
+      catch{streamErrors++;}
+    }
+    return streamErrors;
+  }
+  return {handle,rooms,heartbeat,close,forgetRetired,get connected(){return streams.size>0;}};
 }

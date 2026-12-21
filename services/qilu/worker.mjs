@@ -2,6 +2,7 @@
 // Only the game API crosses the server boundary. Never proxy arbitrary paths,
 // cookies, client-supplied forwarding headers, redirects or other credentials.
 import {route,prefix,cookieName,sessionToken} from './routes.mjs';
+import {endpoint} from './retire.mjs';
 export {QiluGame} from './cloud.mjs';
 
 function error(status,message) {
@@ -11,6 +12,9 @@ const unavailable=()=>error(503,'联机服务暂不可用，请稍后重试或�
 export default {
   async fetch(req,env) {
     const url=new URL(req.url);
+    if(req.url===endpoint&&req.method==='POST'&&req.headers.get('Origin')===url.origin){
+      return env.QILU_GAME.getByName('chengyu.eu').fetch(req);
+    }
     if(!url.pathname.startsWith(prefix))return env.ASSETS.fetch(req);
     const key=route(url.pathname,req.method);
     if(!key)return error(404,'没有这个服务');
