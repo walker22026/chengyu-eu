@@ -1,7 +1,6 @@
 import {DurableObject} from 'cloudflare:workers';
 import {durableStore} from './durable-store.mjs';
 import {createGame} from './game.mjs';
-import {endpoint,retire} from './retire.mjs';
 
 const day=86400000;
 const zone=8*3600000;
@@ -80,7 +79,6 @@ export class QiluGame extends DurableObject {
   }
 
   async fetch(request){
-    if(request.url===endpoint)return retire(request,this.ctx.storage,this.game);
     this.advance();
     try{
       return await this.game.handle(request,request.headers.get('X-Qilu-Address')||'unknown');
